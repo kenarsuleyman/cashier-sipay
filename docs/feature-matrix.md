@@ -199,3 +199,4 @@ Things to port from the SDK: the `HashKey` algorithm (using `random_bytes` inste
 **Still to verify in a browser:**
 - the exact `return_url` POST fields after 3DS;
 - whether the hosted `purchase/link` page returns a reusable token (it is assumed not to).
+- **`items` format differs between endpoints** (found in a browser test, 2026-10-11). `payByCardTokenNonSecure` requires a JSON **array**; a string gives status 12. `payByCardToken` (3D) requires a JSON **string**; an array gives status 1, "json_decode(): Argument #1 must be of type string, array given". `paySmart3D` accepts an array.

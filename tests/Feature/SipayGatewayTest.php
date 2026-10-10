@@ -185,6 +185,7 @@ class SipayGatewayTest extends TestCase
 
         Http::assertSent(fn (Request $request) => str_ends_with($request->url(), '/api/payByCardToken')
             && $request['card_token'] === 'tok_1'
+            && is_string($request['items']) && json_decode($request['items'], true)[0]['price'] === '100.50'
             && $request['return_url'] === route('cashier.callback', ['sipay', $payment->id])
             && $request['response_method'] === 'POST');
 

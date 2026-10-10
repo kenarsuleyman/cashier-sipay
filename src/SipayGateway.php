@@ -232,6 +232,10 @@ class SipayGateway implements Gateway, SupportsInstallments, UpdatesCards
             ];
             $path = '/api/payByCardToken';
             $reference = '3d|'.$request->idempotencyKey.'|'.($request->saveCard ? $card->token : '');
+
+            // Verified in the sandbox: the 3D token endpoint json_decode()s items (a JSON string),
+            // while payByCardTokenNonSecure requires a JSON array.
+            $body['items'] = json_encode($body['items'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         } else {
             $body += [
                 'cc_holder_name' => $card->holderName,

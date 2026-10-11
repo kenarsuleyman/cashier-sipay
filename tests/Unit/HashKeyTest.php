@@ -2,7 +2,7 @@
 
 namespace CashierSipay\Tests\Unit;
 
-use CashierSipay\Sipay\HashKey;
+use CashierSipay\Api\HashKey;
 use PHPUnit\Framework\TestCase;
 
 class HashKeyTest extends TestCase

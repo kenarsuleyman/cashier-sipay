@@ -214,7 +214,7 @@ class SipayGatewayTest extends TestCase
 
         $this->post(route('cashier.callback', ['sipay', $payment->id]), [
             'status' => 1, 'invoice_id' => $payment->idempotency_key,
-            'hash_key' => (new \CashierSipay\Sipay\HashKey('wrong-secret'))->generate(['1', '50.00', $payment->idempotency_key, 'VP', 'TRY']),
+            'hash_key' => (new \CashierSipay\Api\HashKey('wrong-secret'))->generate(['1', '50.00', $payment->idempotency_key, 'VP', 'TRY']),
         ]);
 
         $this->assertSame('invalid_signature', $payment->fresh()->failure_code);
@@ -261,7 +261,7 @@ class SipayGatewayTest extends TestCase
 
         $payload = ['invoice_id' => 'ck_webhook', 'order_id' => 'VPW', 'status' => 'Completed', 'payment_status' => 1, 'sipay_status' => 1];
 
-        $this->post(route('cashier.webhook', 'sipay'), $payload + ['hash_key' => (new \CashierSipay\Sipay\HashKey('wrong'))->generate(['1', '50', 'ck_webhook', 'VPW', 'TRY'])])
+        $this->post(route('cashier.webhook', 'sipay'), $payload + ['hash_key' => (new \CashierSipay\Api\HashKey('wrong'))->generate(['1', '50', 'ck_webhook', 'VPW', 'TRY'])])
             ->assertForbidden();
 
         $this->post(route('cashier.webhook', 'sipay'), $payload + ['hash_key' => $this->hash()->generate(['1', '50.00', 'ck_webhook', 'VPW', 'TRY'])])

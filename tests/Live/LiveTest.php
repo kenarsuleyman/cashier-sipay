@@ -43,6 +43,7 @@ class LiveTest extends TestCase
         parent::defineEnvironment($app);
 
         $app['config']->set('app.url', 'https://cashier-sipay.test');
+        $app['config']->set('cashier-sipay.sandbox', true);
         $app['config']->set('cashier-sipay.app_id', static::env('SIPAY_SANDBOX_APP_ID'));
         $app['config']->set('cashier-sipay.app_secret', static::env('SIPAY_SANDBOX_APP_SECRET'));
         $app['config']->set('cashier-sipay.merchant_key', static::env('SIPAY_SANDBOX_MERCHANT_KEY'));

@@ -4,7 +4,7 @@ namespace CashierSipay\Tests;
 
 use CashierCore\CashierServiceProvider;
 use CashierCore\Gateway\Data\CardData;
-use CashierSipay\Sipay\HashKey;
+use CashierSipay\Api\HashKey;
 use CashierSipay\SipayServiceProvider;
 use CashierSipay\Tests\Fixtures\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -30,6 +30,7 @@ abstract class TestCase extends OrchestraTestCase
         $app['config']->set('app.url', 'https://shop.test');
         $app['config']->set('app.key', 'base64:2fl+Ktvkfl+Fuz4Qp/A75G2RTiWVA/ZoKZvp6fiiM10=');
         $app['config']->set('cashier.gateway', 'sipay');
+        $app['config']->set('cashier-sipay.sandbox', true);
         $app['config']->set('cashier-sipay.app_id', 'test-app-id');
         $app['config']->set('cashier-sipay.app_secret', 'test-app-secret');
         $app['config']->set('cashier-sipay.merchant_key', self::MERCHANT_KEY);
@@ -73,7 +74,7 @@ abstract class TestCase extends OrchestraTestCase
 
     protected function hash(): HashKey
     {
-        return app(HashKey::class);
+        return new HashKey('test-app-secret');
     }
 
     /**

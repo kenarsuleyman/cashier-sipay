@@ -18,13 +18,18 @@ php artisan migrate
 
 ```dotenv
 CASHIER_GATEWAY=sipay
+SIPAY_SANDBOX=true             # false (default) in production
 SIPAY_APP_ID=...
 SIPAY_APP_SECRET=...
-SIPAY_MERCHANT_KEY=...
-SIPAY_BASE_URL=https://provisioning.sipay.com.tr/ccpayment   # https://app.sipay.com.tr/ccpayment in production
+SIPAY_MERCHANT_KEY='...'       # single-quoted: merchant keys contain "$"
 SIPAY_SALE_WEBHOOK_KEY=        # optional, see Webhooks
 SIPAY_REFUND_WEBHOOK_KEY=
 ```
+
+- **Host:** it is picked from `SIPAY_SANDBOX`.
+- **Validation:** the configuration is checked when the gateway is first used. Missing credentials, or the provisioning host while not in sandbox (and the reverse), throw `GatewayMisconfigured`.
+- **Health check:** `php artisan cashier:doctor` checks the credentials and whether the merchant may charge stored cards without 3D Secure (`is_3d`).
+- **Logging:** set `CASHIER_LOGGER` to a log channel to log every API call, with the card number, app secret and merchant key masked.
 
 Then follow the cashier-core README: add the `Billable` trait, define prices in `config/cashier-prices.php`, and schedule `cashier:bill`.
 
@@ -60,16 +65,40 @@ Then follow the cashier-core README: add the `Billable` trait, define prices in 
 2. Put the key names in `SIPAY_SALE_WEBHOOK_KEY` / `SIPAY_REFUND_WEBHOOK_KEY`. They are sent with every payment and refund.
 3. Webhooks are verified by decrypting their `hash_key`. They are optional: callbacks and the billing run already finalize payments.
 
+## Several merchant accounts
+
+Add connections to `config/cashier-sipay.php`. Each one overrides the default settings, for example `'storeB' => ['app_id' => …, 'app_secret' => …, 'merchant_key' => …]`.
+
+Then use the gateway name `sipay:storeB`. Cards, payments and renewals stay on that account, and each connection caches its own token.
+
 ## Extras
 
+`Sipay::gateway()` returns the typed driver (`SipayGateway`), so its extras are autocompleted. Pass a connection name for another account.
+
 ```php
-use CashierCore\Cashier;
+use CashierSipay\Sipay;
 use CashierCore\Gateway\Data\Money;
 
-$sipay = Cashier::gateway('sipay');
+$sipay = Sipay::gateway();
 $sipay->installmentOptions(Money::of(10000, 'TRY'), '450803');   // getpos
 $sipay->client()->is3d();                                          // 0 non-3D only, 1 both, 2 3D only
 ```
+
+## Code layout
+
+| Path | Purpose |
+|---|---|
+| `SipayGateway` | Implements the cashier-core contract and delegates to the operations |
+| `SipayConfig` | Validated settings of one connection |
+| `Operations/Cards` | `saveCard`, `getCardTokens`, `editCard`, `deleteCard` |
+| `Operations/Payments` | Token charges (`payByCardTokenNonSecure`), refunds, `checkstatus` |
+| `Operations/OnSessionPayments` | 3D Secure (`payByCardToken`, `paySmart3D`) and `purchase/link`. The flow and the card saved before 3DS are kept in the payment's `gateway_state` |
+| `Operations/Webhooks` | `hash_key`-verified webhooks |
+| `Operations/Health` | `cashier:doctor` checks |
+| `Api/SipayClient`, `Api/HashKey` | JSON transport with the cached token, AES `hash_key` |
+| `Api/Responses/*` | Typed responses (`PaymentResponse::paid()`, `declined()`, `bankCode()`, `CheckStatusResponse::notFound()`…) |
+| `Api/Requests/PaymentPayload` | The payment body and the payment link |
+| `Mapping/ResultMapper` | Responses to `ChargeResult`, including the decline classification |
 
 ## Testing
 

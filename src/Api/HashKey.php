@@ -1,6 +1,6 @@
 <?php
 
-namespace CashierSipay\Sipay;
+namespace CashierSipay\Api;
 
 /**
  * Sipay "hash_key": AES-256-CBC of the "|"-joined fields.

@@ -1,6 +1,6 @@
 # Cashier Sipay
 
-[Sipay](https://sipay.com.tr) gateway driver for **cashier-core**, a Laravel Cashier-style subscription billing engine.
+[Sipay](https://sipay.com.tr) gateway driver for **[cashier-core](https://github.com/kenarsuleyman/cashier-core)**, a Laravel Cashier-style subscription billing engine.
 
 - **Subscriptions** (trials, proration, quantities, coupons, dunning, receipts…) are run by cashier-core's own engine. Sipay's native recurring plans are not used; they are limited to 2–121 payments, have no trials and allow no card change.
 - **This package** saves cards (`saveCard`), charges them without 3DS for renewals (`payByCardTokenNonSecure`), runs 3DS (`payByCardToken` / `paySmart3D`) and the hosted payment link (`purchase/link`). It also handles refunds, `checkstatus` lookups and `hash_key`-verified callbacks and webhooks.
@@ -8,10 +8,12 @@
 
 Requires PHP 8.3+ and Laravel 12 or 13.
 
+Version 0.x: the API may still change between minor versions. Tested against Sipay's test environment in October 2026, not yet with live payments.
+
 ## Installation
 
 ```bash
-composer require cashier-core/cashier-core cashier-sipay/cashier-sipay
+composer require kenarsuleyman/cashier-core kenarsuleyman/cashier-sipay
 php artisan vendor:publish --tag=cashier-migrations
 php artisan migrate
 ```
@@ -103,12 +105,12 @@ $sipay->client()->is3d();                                          // 0 non-3D o
 ## Testing
 
 ```bash
-composer install            # links ../cashier-core through a path repository
+composer install            # uses ../cashier-core if you have it checked out
 vendor/bin/phpunit          # offline: the Sipay API is faked with Http::fake()
 vendor/bin/phpunit --group live   # Sipay test environment; needs SIPAY_SANDBOX_APP_ID / _APP_SECRET / _MERCHANT_KEY
 ```
 
-The public test merchant from the Sipay docs works for the live suite. The suite runs these against `provisioning.sipay.com.tr`:
+The public test merchant from the Sipay docs worked for the live suite until November 2026; since then Sipay rejects its login, so you need your own test credentials. The suite runs these against `provisioning.sipay.com.tr`:
 - the token and installments;
 - saving a card;
 - a token charge with `hash_key` verification;
@@ -116,3 +118,7 @@ The public test merchant from the Sipay docs works for the live suite. The suite
 - a decline;
 - a subscription upgrade and renewal through `cashier:bill`;
 - 3DS and payment-link initialization.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
